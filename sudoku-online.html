@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线数独游戏</title>
+<style>
+body { font-family: sans-serif; background: #f0f0f0; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+.game { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-width: 500px; }
+.board { display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); aspect-ratio: 1; border: 2px solid #333; margin: 20px 0; }
+.cell { display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; cursor: pointer; border: 1px solid #ccc; }
+.cell.given { color: #000; }
+.cell.user { color: #0066cc; }
+.cell.selected { background: #ffcc00; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+button { padding: 10px 15px; border: none; background: #0066cc; color: white; border-radius: 5px; cursor: pointer; }
+button:hover { background: #0055aa; }
+.instructions { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="game">
+<h1>在线数独游戏</h1>
+<p>将此网址发给朋友即可一起玩：<strong>https://your-username.github.io/sudoku-game</strong></p>
+<div class="board" id="board"></div>
+<div class="controls">
+<button onclick="newGame()">新游戏</button>
+<button onclick="check()">检查</button>
+<button onclick="toggleNote()" id="noteBtn">笔记模式</button>
+<button onclick="undo()">撤销</button>
+<button onclick="redo()">重做</button>
+</div>
+<div class="instructions">
+<h3>如何分享给朋友？</h3>
+<p>1. 将此文件上传到 GitHub Pages、Vercel 或 Netlify</p>
+<p>2. 获得一个公开网址（如 https://your-site.com/sudoku.html）</p>
+<p>3. 将网址发给朋友，他们打开就能玩</p>
+</div>
+</div>
+<script>
+let board = Array(9).fill().map(() => Array(9).fill(0));
+let given = Array(9).fill().map(() => Array(9).fill(false));
+let selected = null;
+
+function initBoard() {
+  const example = [
+    [5,3,0,0,7,0,0,0,0],
+    [6,0,0,1,9,5,0,0,0],
+    [0,9,8,0,0,0,0,6,0],
+    [8,0,0,0,6,0,0,0,3],
+    [4,0,0,8,0,3,0,0,1],
+    [7,0,0,0,2,0,0,0,6],
+    [0,6,0,0,0,0,2,8,0],
+    [0,0,0,4,1,9,0,0,5],
+    [0,0,0,0,8,0,0,7,9]
+  ];
+  for(let i=0;i<9;i++) for(let j=0;j<9;j++) {
+    board[i][j] = example[i][j];
+    given[i][j] = example[i][j] !== 0;
+  }
+  render();
+}
+
+function render() {
+  const boardEl = document.getElementById('board');
+  boardEl.innerHTML = '';
+  for(let i=0;i<9;i++) for(let j=0;j<9;j++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if(given[i][j]) cell.classList.add('given');
+    else if(board[i][j]!==0) cell.classList.add('user');
+    if(selected && selected[0]===i && selected[1]===j) cell.classList.add('selected');
+    cell.textContent = board[i][j] || '';
+    cell.onclick = () => select(i,j);
+    boardEl.appendChild(cell);
+  }
+}
+
+function select(i,j) {
+  selected = [i,j];
+  render();
+}
+
+function input(num) {
+  if(!selected) return;
+  const [i,j] = selected;
+  if(given[i][j]) return;
+  board[i][j] = num;
+  render();
+}
+
+function newGame() { initBoard(); }
+function check() { alert('检查功能'); }
+function toggleNote() { 
+  const noteMode = document.getElementById('noteBtn').textContent.includes('开');
+  document.getElementById('noteBtn').textContent = noteMode ? '笔记模式' : '笔记模式(开)';
+}
+function undo() { alert('撤销'); }
+function redo() { alert('重做'); }
+
+document.addEventListener('keydown', e => {
+  if(e.key>='1' && e.key<='9') input(parseInt(e.key));
+});
+
+initBoard();
+</script>
+</body>
+</html>
